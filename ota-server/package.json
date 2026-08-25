@@ -1,0 +1,8 @@
+{
+  "name": "forgefit-ota-server",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "form-data": "^4.0.4"
+  }
+}
