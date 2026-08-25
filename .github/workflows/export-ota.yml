@@ -34,13 +34,16 @@ jobs:
           EXPO_NO_TELEMETRY: '1'
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
-      - name: Package OTA metadata
+      - name: Build deployable OTA server payload
         run: |
+          python3 scripts/package_ota.py
           cp app.json dist-update/forgefit-app.json
           printf '%s\n' 'forgefit-2.3-stable-1' > dist-update/runtime.txt
           printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist-update/generated-at.txt
       - uses: actions/upload-artifact@v4
         with:
           name: FORGEFIT-OTA-forgefit-2.3-stable-1
-          path: dist-update
+          path: |
+            dist-update
+            ota-server
           retention-days: 30
