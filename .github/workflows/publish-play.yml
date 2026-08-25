@@ -1,0 +1,93 @@
+name: FORGEFIT Release Google Play
+
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+
+      - name: Validate release secrets
+        env:
+          KS: ${{ secrets.FORGEFIT_KEYSTORE_B64 }}
+          KSP: ${{ secrets.FORGEFIT_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.FORGEFIT_KEY_ALIAS }}
+          KP: ${{ secrets.FORGEFIT_KEY_PASSWORD }}
+          GP: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          test -n "$KS" || (echo "FORGEFIT_KEYSTORE_B64 ausente" && exit 1)
+          test -n "$KSP" || (echo "FORGEFIT_KEYSTORE_PASSWORD ausente" && exit 1)
+          test -n "$KA" || (echo "FORGEFIT_KEY_ALIAS ausente" && exit 1)
+          test -n "$KP" || (echo "FORGEFIT_KEY_PASSWORD ausente" && exit 1)
+          test -n "$GP" || (echo "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON ausente" && exit 1)
+
+      - name: Android components
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.30.5"
+
+      - name: Assets and dependencies
+        run: |
+          python3 -m pip install --user pillow
+          python3 scripts/generate_assets.py
+          npm install
+          npx expo install expo-location expo-notifications expo-updates react-native-webview
+          npm install react-native-ble-plx base-64
+          npm run typecheck
+          npm test
+
+      - name: Prebuild Android
+        run: npx expo prebuild --platform android --no-install --clean
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+
+      - name: Restore permanent keystore
+        env:
+          FORGEFIT_KEYSTORE_B64: ${{ secrets.FORGEFIT_KEYSTORE_B64 }}
+        run: echo "$FORGEFIT_KEYSTORE_B64" | base64 --decode > android/app/forgefit-release.keystore
+
+      - name: Configure signing
+        env:
+          FORGEFIT_KEYSTORE_PATH: forgefit-release.keystore
+          FORGEFIT_KEYSTORE_PASSWORD: ${{ secrets.FORGEFIT_KEYSTORE_PASSWORD }}
+          FORGEFIT_KEY_ALIAS: ${{ secrets.FORGEFIT_KEY_ALIAS }}
+          FORGEFIT_KEY_PASSWORD: ${{ secrets.FORGEFIT_KEY_PASSWORD }}
+        run: python3 scripts/configure_release_signing.py
+
+      - name: Build signed AAB and APK
+        working-directory: android
+        env:
+          FORGEFIT_KEYSTORE_PATH: forgefit-release.keystore
+          FORGEFIT_KEYSTORE_PASSWORD: ${{ secrets.FORGEFIT_KEYSTORE_PASSWORD }}
+          FORGEFIT_KEY_ALIAS: ${{ secrets.FORGEFIT_KEY_ALIAS }}
+          FORGEFIT_KEY_PASSWORD: ${{ secrets.FORGEFIT_KEY_PASSWORD }}
+        run: ./gradlew :app:bundleRelease :app:assembleRelease --no-daemon
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: FORGEFIT-2.3.0-production
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+      - name: Publish to Play internal track
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.eletrofix.forgefit
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: completed
