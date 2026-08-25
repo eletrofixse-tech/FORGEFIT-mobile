@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "FORGEFIT",
+    "slug": "forgefit",
+    "scheme": "forgefit",
+    "version": "2.3.0",
+    "runtimeVersion": "forgefit-2.3-stable-1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/forgefit-icon.png",
+    "updates": {
+      "enabled": true,
+      "url": "https://forgefit-ota-eletrofixse-3219.vercel.app/api/manifest",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
+    },
+    "plugins": [
+      ["expo-location", {"locationWhenInUsePermission": "O FORGEFIT usa sua localização durante atividades para calcular rota, distância e pace."}],
+      "expo-notifications",
+      ["react-native-ble-plx", {"isBackgroundEnabled": false, "modes": ["central"], "bluetoothAlwaysPermission": "Permita que o FORGEFIT conecte ao seu Bettdow FB051 e sensores Bluetooth durante os treinos."}]
+    ],
+    "splash": {
+      "image": "./assets/forgefit-splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#07111f"
+    },
+    "android": {
+      "package": "com.eletrofix.forgefit",
+      "versionCode": 8,
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "POST_NOTIFICATIONS", "VIBRATE"],
+      "adaptiveIcon": {
+        "backgroundColor": "#07111f",
+        "foregroundImage": "./assets/forgefit-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.eletrofix.forgefit",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "O FORGEFIT usa sua localização durante atividades para calcular rota, distância e pace.",
+        "NSBluetoothAlwaysUsageDescription": "O FORGEFIT usa Bluetooth para conectar ao seu Bettdow FB051 e sensores durante os treinos."
+      }
+    }
+  }
+}
