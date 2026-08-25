@@ -1,0 +1,46 @@
+name: FORGEFIT Export OTA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ota-production]
+
+jobs:
+  export-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate assets
+        run: |
+          python3 -m pip install --user pillow
+          python3 scripts/generate_assets.py
+      - name: Install dependencies
+        run: |
+          npm install
+          npx expo install expo-location expo-notifications expo-updates react-native-webview
+          npm install react-native-ble-plx base-64
+      - name: Validate before OTA
+        run: |
+          npm run typecheck
+          npm test
+          node -e "const a=require('./app.json'); if(a.expo.runtimeVersion!=='forgefit-2.3-stable-1') process.exit(1)"
+      - name: Export update bundle
+        run: npx expo export --platform android --output-dir dist-update
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      - name: Package OTA metadata
+        run: |
+          cp app.json dist-update/forgefit-app.json
+          printf '%s\n' 'forgefit-2.3-stable-1' > dist-update/runtime.txt
+          printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist-update/generated-at.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FORGEFIT-OTA-forgefit-2.3-stable-1
+          path: dist-update
+          retention-days: 30
