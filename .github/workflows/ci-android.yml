@@ -1,0 +1,80 @@
+name: FORGEFIT CI Android
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Android components
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.30.5"
+
+      - name: Generate FORGEFIT assets
+        run: |
+          python3 -m pip install --user pillow
+          python3 scripts/generate_assets.py
+
+      - name: Install JS dependencies
+        run: npm install
+
+      - name: Install Expo/native modules compatible with SDK
+        run: |
+          npx expo install expo-location expo-notifications expo-updates react-native-webview
+          npm install react-native-ble-plx base-64
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install --clean
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+
+      - name: Validate OTA native configuration
+        run: |
+          grep -R "forgefit-2.3-stable-1" android/app/src/main || true
+          grep -R "forgefit-ota-eletrofixse-3219.vercel.app" android/app/src/main || true
+          npx expo config --type public | grep -q "forgefit-2.3-stable-1"
+
+      - name: Build installable release APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Prepare APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk FORGEFIT-v2.3.0-STABLE.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FORGEFIT-v2.3.0-STABLE
+          path: FORGEFIT-v2.3.0-STABLE.apk
+          if-no-files-found: error
+          retention-days: 30
