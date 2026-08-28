@@ -13,3 +13,5 @@ dist-update/
 *.mobileprovision
 .DS_Store
 coverage/
+.forgefit-frames/
+.tmp/

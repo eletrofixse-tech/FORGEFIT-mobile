@@ -16,7 +16,7 @@ async function askPermissions(){
   const api=Number(Platform.Version);
   if(api>=31){
     const out=await PermissionsAndroid.requestMultiple([PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION]);
-    return Object.values(out).every(v=>v===PermissionsAndroid.RESULTS.GRANTED);
+    return Object.values(out as Record<string,string>).every(v=>v===PermissionsAndroid.RESULTS.GRANTED);
   }
   return (await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION))===PermissionsAndroid.RESULTS.GRANTED;
 }

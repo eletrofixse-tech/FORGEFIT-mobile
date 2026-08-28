@@ -1,4 +1,4 @@
-# FORGEFIT 2.3 Stable — Produção
+# FORGEFIT 2.3.1 Stable — Produção
 
 ## 1. Supabase
 1. Crie/abra o projeto FORGEFIT no Supabase.
@@ -26,10 +26,10 @@ Crie o app com package `com.eletrofix.forgefit`, gere uma Service Account com pe
 Depois execute o workflow `FORGEFIT Release Google Play`. Ele publica na faixa `internal`.
 
 ## 4. OTA
-O binário 2.3 usa runtime `forgefit-2.3-stable-1` e endpoint:
+O binário 2.3.1 usa runtime `forgefit-2.3.1-stable-1` e endpoint:
 `https://forgefit-ota-eletrofixse-3219.vercel.app/api/manifest`
 
-Mudanças OTA só podem usar módulos nativos já existentes na base 2.3. Mudança de SDK, nova permissão ou nova biblioteca nativa exige novo runtime e novo APK/AAB.
+Mudanças OTA só podem usar módulos nativos já existentes na base 2.3.1. Mudança de SDK, nova permissão ou nova biblioteca nativa exige novo runtime e novo APK/AAB.
 
 O workflow `FORGEFIT Export OTA` gera o pacote compatível para publicação no servidor OTA.
 
@@ -37,7 +37,7 @@ O workflow `FORGEFIT Export OTA` gera o pacote compatível para publicação no 
 O app envia apenas falhas técnicas quando o usuário deixa a opção ativada. O endpoint não deve receber rotas GPS, medidas, e-mails, senhas ou conteúdo de treino.
 
 ## 6. Política de versão
-- JavaScript/UI sem mudança nativa: OTA mantendo `forgefit-2.3-stable-1`.
+- JavaScript/UI sem mudança nativa: OTA mantendo `forgefit-2.3.1-stable-1`.
 - Mudança nativa: aumentar `android.versionCode`, versão do app e `runtimeVersion`.
 
 ## 7. Critérios de release
@@ -49,4 +49,4 @@ Antes de publicar:
 - corrida testada com GPS
 - Bluetooth testado com o FB051 real
 - login/sync testados com projeto Supabase real
-- OTA testado em um APK 2.3 já instalado
+- OTA testado em um APK 2.3.1 já instalado

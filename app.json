@@ -3,8 +3,8 @@
     "name": "FORGEFIT",
     "slug": "forgefit",
     "scheme": "forgefit",
-    "version": "2.3.0",
-    "runtimeVersion": "forgefit-2.3-stable-1",
+    "version": "2.3.1",
+    "runtimeVersion": "forgefit-2.3.1-stable-1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "icon": "./assets/forgefit-icon.png",
@@ -29,7 +29,7 @@
     },
     "android": {
       "package": "com.eletrofix.forgefit",
-      "versionCode": 8,
+      "versionCode": 9,
       "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "POST_NOTIFICATIONS", "VIBRATE"],
       "adaptiveIcon": {
         "backgroundColor": "#07111f",
